@@ -1,6 +1,14 @@
 import { Base, ValueError, ImmutableObjectError, SchemaDefinitionError } from "../index.js";
 // ==================== HELPER FUNCTIONS ====================
 export function isNone(that) { return that === undefined || that === null; }
+/**
+ * Store an open-record entry as an own data property. Plain assignment treats a
+ * "__proto__" key (which JSON.parse creates as an own key) as the prototype setter,
+ * replacing the record's prototype and dropping the entry.
+ */
+export function setOwnEntry(target, key, value) {
+    Object.defineProperty(target, key, { value, writable: true, enumerable: true, configurable: true });
+}
 export function buildError(errorType, message, source, path, expected, received, code) {
     return new errorType({ message, source, path, expected, received, code });
 }
@@ -158,13 +166,17 @@ export function createSetHandler(vd, confValues, path) {
 // ==================== MAP PROXY HANDLER ====================
 export function createMapHandler(vd, conf, path) {
     const keys = conf.keys || conf.properties || {};
+    const recordValues = conf.keys || conf.properties ? undefined : conf.values;
     return {
         get(target, key) {
             if (typeof key === 'symbol')
                 return target.get(key);
             if (key === 'set') {
                 return function (k, v) {
-                    if (k in keys) {
+                    if (recordValues) {
+                        target.set(k, vd.runValidate(recordValues, v, `${path}.${k}`, false));
+                    }
+                    else if (k in keys) {
                         const validated = vd.runValidate(keys[k], v, `${path}.${k}`, false);
                         target.set(k, validated);
                     }
@@ -181,6 +193,10 @@ export function createMapHandler(vd, conf, path) {
                 target.set(key, value);
                 return true;
             }
+            if (recordValues) {
+                target.set(key, vd.runValidate(recordValues, value, `${path}.${key}`, false));
+                return true;
+            }
             if (key in keys) {
                 const validated = vd.runValidate(keys[key], value, `${path}.${key}`, false);
                 target.set(key, validated);
@@ -194,6 +210,7 @@ export function createMapHandler(vd, conf, path) {
 // ==================== OBJECT PROXY HANDLER ====================
 export function createObjectHandler(vd, conf, path) {
     const keys = conf.keys || conf.properties || {};
+    const recordValues = conf.keys || conf.properties ? undefined : conf.values;
     return {
         get(target, key) {
             if (typeof key === 'symbol')
@@ -203,6 +220,11 @@ export function createObjectHandler(vd, conf, path) {
         set(target, key, value) {
             if (typeof key === 'symbol') {
                 target[key] = value;
+                return true;
+            }
+            // Checked before `key in keys`, which also matches inherited names such as "constructor".
+            if (recordValues) {
+                setOwnEntry(target, key, vd.runValidate(recordValues, value, `${path}.${key}`, false));
                 return true;
             }
             if (key in keys) {

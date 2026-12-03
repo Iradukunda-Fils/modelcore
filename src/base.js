@@ -1,4 +1,5 @@
 import { ModelCoreUnion, TypeValidationError, RequiredError, ImmutablePropertyError, ImmutableObjectError, RangeError, EnumValueError, SchemaDefinitionError, isNone, buildError, normalizeConf, createProxyHandler, createArrayHandler, createSetHandler, createObjectHandler, createMapHandler } from "../index.js";
+import { setOwnEntry } from "./utils.js";
 const handlerCache = new WeakMap();
 export default class Base {
     constructor(obj, parseConfig) {
@@ -115,7 +116,7 @@ export default class Base {
             toReturn = new Proxy(toReturn, handler);
         }
         else if (isObject || isMap) {
-            if (!conf.keys && !conf.properties)
+            if (!conf.keys && !conf.properties && !conf.values)
                 throw buildError(SchemaDefinitionError, `Object properties schema definition missing for '${path}'`, this.runValidate, path, Object, conf, 'SCHEMA_DEFINITION_ERROR');
             const obj = isObject ? {} : new Map();
             for (const childKey in conf.keys || conf.properties || {}) {
@@ -126,6 +127,18 @@ export default class Base {
                     obj[childKey] = childVal;
                 else
                     obj.set(childKey, childVal);
+            }
+            if (!conf.keys && !conf.properties) {
+                // Open record: every own key is validated against `values`, like Array items.
+                const childKeys = isObject ? Object.keys(value) : Array.from(value.keys());
+                for (const childKey of childKeys) {
+                    const raw = isObject ? value[childKey] : value.get(childKey);
+                    const childVal = this.runValidate(conf.values, raw, `${path}.${childKey}`, isNew);
+                    if (isObject)
+                        setOwnEntry(obj, childKey, childVal);
+                    else
+                        obj.set(childKey, childVal);
+                }
             }
             let handler;
             if (!isNew) {

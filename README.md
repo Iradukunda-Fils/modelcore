@@ -120,7 +120,7 @@ interface FieldConfig {
   validate?: (value: any) => void;    // Custom validation hook
   keys?: Record<string, FieldConfig | Function>; // Nested object schema
   properties?: Record<string, FieldConfig | Function>; // Alias for keys
-  values?: FieldConfig | Function;    // Array item schema
+  values?: FieldConfig | Function;    // Array/Set items, or every value of an open Object/Map
   coerce?: boolean;                   // Auto-coerce via constructor
   [key: string]: any;                 // Custom properties for validation handlers
 }
@@ -263,6 +263,26 @@ user.metadata.set('score', 200); // validated against key schema
 ```
 
 Everything behave naturally, with added validation.
+
+---
+
+## Open records (`values` on Object and Map)
+
+When keys are not known in advance but every value has the same shape, give an `Object` or `Map` field a `values` schema, as you would for an `Array`:
+
+```typescript
+class Scoreboard extends Base {
+  static schema = {
+    byPlayer: { type: Object, values: { type: Number, min: 0 } }, // Record<string, number>
+    byTeam:   { type: Map,    values: { type: Number, min: 0 } }  // Map<string, number>
+  };
+}
+
+board.byPlayer.ben = 5;         // validated
+board.byTeam.set('green', -1);  // throws RangeError
+```
+
+Every own key is validated on construction and on later writes. If `keys`/`properties` are present, they win.
 
 ---
 
