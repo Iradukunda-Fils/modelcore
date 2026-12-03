@@ -112,7 +112,7 @@ interface FieldConfig {
   optional?: boolean;                // Allow undefined
   required?: boolean;                // Alias for optional: false
   default?: any | (() => any);       // Default value (function = factory)
-  enum?: any[];                      // Allowed values
+  enum?: readonly any[];             // Allowed values (`as const` arrays accepted)
   min?: number;                      // Min length (String) or min value (Number)
   max?: number;                      // Max length (String) or max value (Number)
   beforeChecks?: (value: any) => any; // Pre-validation transform

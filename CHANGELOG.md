@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Changed
+
+- `FieldConfig.enum` is now `readonly any[]`, so `as const` value lists type-check. Mutable arrays are still accepted, and modelcore never mutates the list.
+
 ## [2.0.0] - 2026-07-18
 
 ### ⚠️ Breaking Changes
