@@ -104,7 +104,7 @@ export default class Base {
 
     for (const key in schema) {
       if (!isNew && !(key in data)) continue;
-      const conf = schema[key];
+      const conf = schema[key]!;
       const value = data[key];
       const result = this.runValidate(conf, value, key, isNew);
       if (isNew) this[key] = result;
@@ -169,7 +169,7 @@ export default class Base {
 
       const obj: Record<string, typeof conf.type> | Map<string, typeof conf.type> = isObject ? {} : new Map();
       for (const childKey in conf.keys || conf.properties || {}) {
-        const childConf = (conf.keys || conf.properties || {})[childKey];
+        const childConf = (conf.keys || conf.properties || {})[childKey]!;
         const childVal = this.runValidate(childConf, isObject ? value?.[childKey] : value.get(childKey), `${path}.${childKey}`, isNew);;
         if (isObject) (obj as Record<string, any>)[childKey] = childVal;
         else obj.set(childKey, childVal);

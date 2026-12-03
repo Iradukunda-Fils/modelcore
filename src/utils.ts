@@ -174,7 +174,7 @@ export function createMapHandler(vd: Base, conf: FieldConfig, path: string): Pro
       if (key === 'set') {
         return function (k: any, v: any) {
           if (k in keys) {
-            const validated = vd.runValidate(keys[k], v, `${path}.${k}`, false);
+            const validated = vd.runValidate(keys[k]!, v, `${path}.${k}`, false);
             target.set(k, validated);
           }
           return target;
@@ -189,7 +189,7 @@ export function createMapHandler(vd: Base, conf: FieldConfig, path: string): Pro
     set(target: Map<string, any>, key: string | symbol, value: any): boolean {
       if (typeof key === 'symbol') { target.set(key as any, value); return true; }
       if (key in keys) {
-        const validated = vd.runValidate(keys[key], value, `${path}.${key}`, false);
+        const validated = vd.runValidate(keys[key]!, value, `${path}.${key}`, false);
         target.set(key, validated);
         return true;
       }
@@ -211,7 +211,7 @@ export function createObjectHandler(vd: Base, conf: FieldConfig, path: string): 
     set(target: Record<string, any>, key: string | symbol, value: any): boolean {
       if (typeof key === 'symbol') { target[key as any] = value; return true; }
       if (key in keys) {
-        const result = vd.runValidate(keys[key], value, `${path}.${key}`, false);
+        const result = vd.runValidate(keys[key]!, value, `${path}.${key}`, false);
         target[key] = result;
         return true;
       }

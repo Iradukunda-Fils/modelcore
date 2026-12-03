@@ -22,16 +22,16 @@ export class ModelCoreError extends Error {
   }
 }
 
-export class ImmutableObjectError extends ModelCoreError { static errorName: string = "ImmutableObjectError" }
-export class ImmutablePropertyError extends ModelCoreError { static errorName: string = "ImmutablePropertyError" }
-export class ValidationError extends ModelCoreError { static errorName: string = "ValidationError" }
-export class EnumValueError extends ModelCoreError { static errorName: string = "EnumValueError" }
-export class RangeError extends ModelCoreError { static errorName: string = "RangeError" }
-export class TypeValidationError extends ModelCoreError { static errorName: string = "TypeValidationError" }
-export class MissingPropertyError extends ModelCoreError { static errorName: string = "MissingPropertyError" }
-export class SchemaDefinitionError extends ModelCoreError { static errorName: string = "SchemaDefinitionError" }
-export class RequiredError extends ModelCoreError { static errorName: string = "RequiredError" }
-export class ValueError extends ModelCoreError { static errorName: string = "ValueError" }
+export class ImmutableObjectError extends ModelCoreError { static override errorName: string = "ImmutableObjectError" }
+export class ImmutablePropertyError extends ModelCoreError { static override errorName: string = "ImmutablePropertyError" }
+export class ValidationError extends ModelCoreError { static override errorName: string = "ValidationError" }
+export class EnumValueError extends ModelCoreError { static override errorName: string = "EnumValueError" }
+export class RangeError extends ModelCoreError { static override errorName: string = "RangeError" }
+export class TypeValidationError extends ModelCoreError { static override errorName: string = "TypeValidationError" }
+export class MissingPropertyError extends ModelCoreError { static override errorName: string = "MissingPropertyError" }
+export class SchemaDefinitionError extends ModelCoreError { static override errorName: string = "SchemaDefinitionError" }
+export class RequiredError extends ModelCoreError { static override errorName: string = "RequiredError" }
+export class ValueError extends ModelCoreError { static override errorName: string = "ValueError" }
 
 
 export function parsePath(path: string | undefined): Array<string | number> {

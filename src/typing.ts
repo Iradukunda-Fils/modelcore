@@ -49,7 +49,7 @@ export function Union<
 >(...args: T) {
   if (args.length === 0) throw new Error("Union must have at least one type");
   return class union extends ModelCoreUnion {
-    static unionTypes: T = args
+    static override unionTypes: T = args
     constructor() {
       super(...args)
       return this as InstanceType<T[number]>;
