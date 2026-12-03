@@ -24,6 +24,25 @@ import {
 
 const handlerCache = new WeakMap<Base, Map<string, ProxyHandler<any>>>();
 
+/**
+ * Convert a value for `coerce: true`. Primitive wrappers are called without `new`:
+ * `new Number("1")` is a boxed object that fails `===` and `typeof` checks.
+ * A blank string is not a number (Number("") is 0), and BigInt() throws on bad input.
+ */
+function coerceTo(type: any, value: any): any {
+  if (type === Number) return typeof value === "string" && value.trim() === "" ? NaN : Number(value);
+  if (type === String) return String(value);
+  if (type === Boolean) return Boolean(value);
+  if (type === BigInt) {
+    try { return BigInt(value); } catch { return value; }
+  }
+  return new type(value);
+}
+
+function isInvalidNumberOrDate(value: any): boolean {
+  return (typeof value === "number" && Number.isNaN(value)) || (value instanceof Date && Number.isNaN(value.getTime()));
+}
+
 export default class Base {
   declare static schema: SchemaDefinition;
   declare static immutable?: boolean;
@@ -229,21 +248,25 @@ export default class Base {
 
     if (!isOfType()) {
       // Attempt to coerce the value to the correct type if possible. Valuable for date strings from a json for example
-      if (conf.coerce) value = !unionTypes ? new conf.type(value) : (() => {
-        // dangerous but necessary! Javascript will most probably coerce in an invalid way 
-        // like `new Array({}) = [{}]` instead of throwing so we can check the next type.
-        // We have to accept the language's downsides here. 
+      if (conf.coerce) value = !unionTypes ? coerceTo(conf.type, value) : (() => {
+        // Javascript will most probably coerce in an invalid way, like `new Array({}) = [{}]`,
+        // instead of throwing, so each candidate is checked and the next type tried.
         // Avoid coercion on Unions unless you're sure about the input, as it can lead to unexpected results.
         // You can instead use beforeChecks() hook to preprocess the value for safety and control.
         for (const t of unionTypes) {
-          const coerced = new t(value);
-          if (coerced.constructor === t) return coerced;
+          const coerced = coerceTo(t, value);
+          if (!isNone(coerced) && coerced.constructor === t && !isInvalidNumberOrDate(coerced)) return coerced;
         }
+        return value;
       })();
 
-      if (!isOfType() || ((conf.type === Date || conf.type === Number) && isNaN(value)))
+      if (!isOfType())
         throw buildError(TypeValidationError, `Invalid type at '${path}', expected ${conf.type.name}, got ${value.constructor.name}`, this.constructor.name, path, conf.type, value, "INVALID_TYPE");
     }
+
+    // NaN and Invalid Date carry the right constructor, so the type check alone lets them through.
+    if (isInvalidNumberOrDate(value))
+      throw buildError(TypeValidationError, `Invalid ${value instanceof Date ? "date" : "number"} at '${path}'`, this.constructor.name, path, conf.type, value, "INVALID_TYPE");
 
     if ((conf.max !== undefined) && (value.length ? value.length > conf.max : value > conf.max)) throw buildError(RangeError, `Value too large for '${path}', maximum: ${conf.max}`, this.validateType, path, conf.max, value, "VALUE_TOO_LARGE");
     if ((conf.min !== undefined) && (value.length ? value.length < conf.min : value < conf.min)) throw buildError(RangeError, `Value too small for '${path}', minimum: ${conf.min}`, this.validateType, path, conf.min, value, "VALUE_TOO_SMALL");
