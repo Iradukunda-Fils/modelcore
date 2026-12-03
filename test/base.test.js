@@ -979,3 +979,14 @@ test("handles null-prototype inputs gracefully", () => {
   const u = new U(nullProtoObj);
   assert.equal(u.name, "Alice");
 });
+
+test("null-prototype field value throws TypeValidationError, not a raw TypeError", () => {
+  class U extends Base {
+    static schema = { name: { type: String } };
+  }
+  assert.throws(() => new U({ name: Object.create(null) }), (err) => {
+    assert.ok(err instanceof TypeValidationError);
+    assert.match(err.message, /got null-prototype object/);
+    return true;
+  });
+});

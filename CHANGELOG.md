@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Fixed
+
+- **Null-prototype field values** (`Object.create(null)`) now throw `TypeValidationError` ("got null-prototype object") instead of crashing with a raw `TypeError` while building the error message.
+- **Readonly enum arrays**: `FieldConfig.enum` accepts `readonly any[]`, so `as const` and `Object.freeze` arrays type-check.
+
 ## [2.0.0] - 2026-07-18
 
 ### ⚠️ Breaking Changes
@@ -15,7 +22,6 @@ All notable changes to this project will be documented in this file.
 ### Added
 
 - **Extended test coverage**: 8 new tests (60 total) — `{ type: undefined/null/"string" }` schema rejection, `Union(Array, String)` value discrimination, scalar-only coerce tests, and `Union(Object, String)` skipping object-key validation for string values.
-- **Readonly enum array support**: Updated `FieldConfig.enum` to allow `readonly any[]` for `as const` schema declarations.
 
 ### Changed
 

@@ -242,7 +242,7 @@ export default class Base {
       })();
 
       if (!isOfType() || ((conf.type === Date || conf.type === Number) && isNaN(value)))
-        throw buildError(TypeValidationError, `Invalid type at '${path}', expected ${conf.type.name}, got ${value.constructor.name}`, this.constructor.name, path, conf.type, value, "INVALID_TYPE");
+        throw buildError(TypeValidationError, `Invalid type at '${path}', expected ${conf.type.name}, got ${value.constructor?.name ?? "null-prototype object"}`, this.constructor.name, path, conf.type, value, "INVALID_TYPE");
     }
 
     if ((conf.max !== undefined) && (value.length ? value.length > conf.max : value > conf.max)) throw buildError(RangeError, `Value too large for '${path}', maximum: ${conf.max}`, this.validateType, path, conf.max, value, "VALUE_TOO_LARGE");
