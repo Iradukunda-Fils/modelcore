@@ -1,3 +1,5 @@
+import Base from "./base";
+
 export interface FieldConfig {
   type: any;
   immutable?: boolean;
@@ -122,3 +124,5 @@ type InferSet<T extends FieldConfig> = T['type'] extends SetConstructor ? Set<In
 export type SchemaToType<S extends Record<string, any>> = 
   { [K in RequiredKeys<S>]: InferFieldRaw<S[K]> } & 
   { [K in OptionalKeys<S>]?: InferFieldRaw<S[K]> };
+
+export type Infer<T extends typeof Base> = SchemaToType<T['schema']>;

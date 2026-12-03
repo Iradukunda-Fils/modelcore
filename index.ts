@@ -5,6 +5,7 @@ export {
   type BaseConstructor,
   type errorObject,
   type parserConfig,
+  type Infer,
   ModelCoreUnion,
   Union
 } from "./src/typing.js";

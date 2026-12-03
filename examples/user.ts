@@ -1,4 +1,4 @@
-import { Base, type FieldConfig, type SchemaDefinition, Union, ValueError, buildError } from "../index.ts";
+import { Base, type FieldConfig, type SchemaDefinition, Union, ValueError, buildError, type Infer } from "../index.ts";
 
 class Email extends String {
   /**
@@ -144,6 +144,15 @@ const user = User.createFrom({
   f: "This can be a string or a number",
   achievements: new Set([{ name: "Star Gazer", date: new Date() }])
 });
+
+// You can also use type inference like below:
+//
+// const user: Infer<typeof User> & User = new User({...}) as any;
+//
+// For me, this looks ugly. I prefer the factory functions instead. But your can use whichever.
+//
+// Even though this works, type hints and inference will only work after object definition / instantiation
+// unlike the factory methods that keep you safe even during definition and after. So, beware.
 
 user.cars![0].model = "Corolla"; // Works! Model is mutable.
 
