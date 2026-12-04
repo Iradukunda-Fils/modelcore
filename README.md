@@ -91,7 +91,7 @@ Every assignment and construction runs through this exact sequence:
 
 1. **`beforeChecks`** — sanitize/transform raw input (trim, lowercase, etc.)
 2. **Required / optional / default resolution** — missing required fields throw; optional fields resolve to `undefined`; defaults are applied
-3. **Type validation and coercion** — checks `value.constructor === conf.type`; optional `coerce: true` calls the constructor
+3. **Type validation and coercion** — checks `value.constructor === conf.type`; optional `coerce: true` converts the value (`Number(v)`, `String(v)`, `Boolean(v)`, `BigInt(v)` for primitives, so the result is never a boxed object; `new Type(v)` otherwise). `NaN` and Invalid Date are always rejected, and a blank string does not coerce to a number
 4. **`min` / `max` constraints** — applies to `String.length` or numeric value
 5. **`enum` check** — value must be in the allowed set
 6. **Validation handlers** — registered middleware functions run in order — see [Validation handlers](#validation-handlers)

@@ -463,7 +463,7 @@ test("union functions as intended", () => {
   assert.deepEqual(new U({ name: "Alice", age: 1 }).toObject(), { name: "Alice", tags: [], age: 1, height: undefined })
   assert.throws(() => new U({ name: "Alice", age: [] }), /Invalid type/)
   assert.doesNotThrow(() => new U({ name: "Alice", age: 1, height: "5.5" }))
-  assert.deepEqual(new U({ name: "Alice", age: 1, height: "5.5" }).toObject(), { name: "Alice", tags: [], age: 1, height: new Number(5.5) })
+  assert.deepEqual(new U({ name: "Alice", age: 1, height: "5.5" }).toObject(), { name: "Alice", tags: [], age: 1, height: 5.5 })
 })
 
 // ==================== VALIDATION HANDLERS ====================

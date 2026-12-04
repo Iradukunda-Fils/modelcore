@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Fixed
+
+- `Number` fields reject `NaN`, and `Date` fields reject an Invalid Date object. Both carry the right constructor, so the type check alone let them through, and the existing NaN check only ran after coercion.
+- `coerce: true` on `Number`, `String` and `Boolean` returns a primitive instead of a boxed object (`new Number("5")` failed `===` and `typeof` checks). **Behavior change:** code that relied on the boxed object gets a primitive.
+- `coerce: true` on `Number` rejects blank strings instead of turning them into `0`.
+- Union coercion skips a candidate that yields NaN or an Invalid Date and tries the next type, and throws `TypeValidationError` when none fits (it crashed with a raw `TypeError` before).
 ## [2.1.1] - 2026-12-04
 
 ### Added
