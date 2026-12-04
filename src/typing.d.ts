@@ -75,8 +75,8 @@ type InferObject<T extends FieldConfig> = T['keys'] extends Record<string, any> 
     [K in RequiredKeys<T['properties']>]: InferFieldRaw<T['properties'][K]>;
 } & {
     [K in OptionalKeys<T['properties']>]?: InferFieldRaw<T['properties'][K]>;
-} : Record<string, T['keys']>;
-type InferMap<T extends FieldConfig> = T['keys'] extends Record<string, any> ? Map<string, InferFieldRaw<T['keys'][keyof T['keys']]>> : T['properties'] extends Record<string, any> ? Map<string, InferFieldRaw<T['properties'][keyof T['properties']]>> : Map<string, T['keys']>;
+} : T['values'] extends FieldConfig | Function ? Record<string, InferFieldRaw<T['values']>> : Record<string, T['keys']>;
+type InferMap<T extends FieldConfig> = T['keys'] extends Record<string, any> ? Map<string, InferFieldRaw<T['keys'][keyof T['keys']]>> : T['properties'] extends Record<string, any> ? Map<string, InferFieldRaw<T['properties'][keyof T['properties']]>> : T['values'] extends FieldConfig | Function ? Map<string, InferFieldRaw<T['values']>> : Map<string, T['keys']>;
 type InferArray<T extends FieldConfig> = T['type'] extends ArrayConstructor ? Array<InferFieldRaw<T['values']>> : any[];
 type InferSet<T extends FieldConfig> = T['type'] extends SetConstructor ? Set<InferFieldRaw<T['values']>> : Set<any>;
 export type SchemaToType<S extends Record<string, any>> = {

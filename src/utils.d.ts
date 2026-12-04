@@ -1,5 +1,11 @@
 import { Base, type FieldConfig, type BaseConstructor, type errorObject, ModelCoreError } from "../index.js";
 export declare function isNone(that: any): boolean;
+/**
+ * Store an open-record entry as an own data property. Plain assignment treats a
+ * "__proto__" key (which JSON.parse creates as an own key) as the prototype setter,
+ * replacing the record's prototype and dropping the entry.
+ */
+export declare function setOwnEntry(target: Record<string, any>, key: PropertyKey, value: any): void;
 export declare function buildError(errorType: new (errObj: errorObject) => ModelCoreError, message: string, source?: string | Function, path?: string, expected?: any, received?: any, code?: string): ModelCoreError;
 export declare function normalizeConf(conf: FieldConfig | any, path: string): FieldConfig;
 export declare function createProxyHandler(ctor: typeof Base & BaseConstructor): ProxyHandler<Base>;

@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Added
+
+- **Open records:** `values` on `Object` and `Map` fields (`Record<string, V>` / `Map<string, V>`), validated on construction and on later writes.
+
 ## [2.0.0] - 2026-07-18
 
 ### ⚠️ Breaking Changes

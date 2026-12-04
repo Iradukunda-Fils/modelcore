@@ -14,7 +14,7 @@ export interface FieldConfig {
   validate?: (value: any) => void;
   keys?: Record<string, FieldConfig | Function>;
   properties?: Record<string, FieldConfig | Function>;
-  values?: FieldConfig | Function;
+  values?: FieldConfig | Function;   // Array/Set items, or every value of an open Object/Map
   coerce?: boolean;
   [key: string]: any;
 }
@@ -108,6 +108,8 @@ type InferObject<T extends FieldConfig> =
     : T['properties'] extends Record<string, any> ?
       { [K in RequiredKeys<T['properties']>]: InferFieldRaw<T['properties'][K]> } &
       { [K in OptionalKeys<T['properties']>]?: InferFieldRaw<T['properties'][K]> }
+    : T['values'] extends FieldConfig | Function
+      ? Record<string, InferFieldRaw<T['values']>>
     : Record<string, T['keys']>;
 
 type InferMap<T extends FieldConfig> =
@@ -115,6 +117,8 @@ type InferMap<T extends FieldConfig> =
     ? Map<string, InferFieldRaw<T['keys'][keyof T['keys']]>>
     : T['properties'] extends Record<string, any>
     ? Map<string, InferFieldRaw<T['properties'][keyof T['properties']]>>
+    : T['values'] extends FieldConfig | Function
+      ? Map<string, InferFieldRaw<T['values']>>
     : Map<string, T['keys']>;
 
 type InferArray<T extends FieldConfig> = T['type'] extends ArrayConstructor ? Array<InferFieldRaw<T['values']>> : any[];
