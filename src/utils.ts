@@ -4,6 +4,23 @@ import { Base, type FieldConfig, type BaseConstructor, type errorObject, ModelCo
 
 export function isNone(that: any): boolean { return that === undefined || that === null; }
 
+/**
+ * Store an open-record entry as an own data property. Plain assignment treats a
+ * "__proto__" key (which JSON.parse creates as an own key) as the prototype setter,
+ * replacing the record's prototype and dropping the entry.
+ */
+export function setOwnEntry(target: Record<string, any>, key: PropertyKey, value: any): void {
+  if (key === "__proto__") {
+    /* Making only __proto__ the only thing that is set this way,
+    * prevents the slowness that my come as a result of using 
+    * Object.defineProperty() for everything
+    */
+    Object.defineProperty(target, key, { value, writable: true, enumerable: true, configurable: true });
+  } else {
+    target[key as any] = value;
+  }
+}
+
 export function buildError(
   errorType: new (errObj: errorObject) => ModelCoreError,
   message: string,
@@ -168,12 +185,15 @@ export function createSetHandler(vd: Base, confValues: Function | FieldConfig, p
 
 export function createMapHandler(vd: Base, conf: FieldConfig, path: string): ProxyHandler<Map<any, any>> {
   const keys = conf.keys || conf.properties || {};
+  const recordValues = conf.keys || conf.properties ? undefined : conf.values;
   return {
     get(target: Map<string, any>, key: string | symbol): any {
       if (typeof key === 'symbol') return target.get(key as any);
       if (key === 'set') {
         return function (k: any, v: any) {
-          if (k in keys) {
+          if (recordValues) {
+            target.set(k, vd.runValidate(recordValues, v, `${path}.${k}`, false));
+          } else if (k in keys) {
             const validated = vd.runValidate(keys[k]!, v, `${path}.${k}`, false);
             target.set(k, validated);
           }
@@ -188,6 +208,10 @@ export function createMapHandler(vd: Base, conf: FieldConfig, path: string): Pro
     },
     set(target: Map<string, any>, key: string | symbol, value: any): boolean {
       if (typeof key === 'symbol') { target.set(key as any, value); return true; }
+      if (recordValues) {
+        target.set(key, vd.runValidate(recordValues, value, `${path}.${key}`, false));
+        return true;
+      }
       if (key in keys) {
         const validated = vd.runValidate(keys[key]!, value, `${path}.${key}`, false);
         target.set(key, validated);
@@ -203,6 +227,7 @@ export function createMapHandler(vd: Base, conf: FieldConfig, path: string): Pro
 
 export function createObjectHandler(vd: Base, conf: FieldConfig, path: string): ProxyHandler<Record<string, any>> {
   const keys = conf.keys || conf.properties || {};
+  const recordValues = conf.keys || conf.properties ? undefined : conf.values;
   return {
     get(target: Record<string, any>, key: string | symbol): any {
       if (typeof key === 'symbol') return target[key as any];
@@ -210,6 +235,11 @@ export function createObjectHandler(vd: Base, conf: FieldConfig, path: string): 
     },
     set(target: Record<string, any>, key: string | symbol, value: any): boolean {
       if (typeof key === 'symbol') { target[key as any] = value; return true; }
+      // Checked before `key in keys`, which also matches inherited names such as "constructor".
+      if (recordValues) {
+        setOwnEntry(target, key, vd.runValidate(recordValues, value, `${path}.${key}`, false));
+        return true;
+      }
       if (key in keys) {
         const result = vd.runValidate(keys[key]!, value, `${path}.${key}`, false);
         target[key] = result;

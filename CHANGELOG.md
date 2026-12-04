@@ -10,6 +10,11 @@ All notable changes to this project will be documented in this file.
 - `coerce: true` on `Number`, `String` and `Boolean` returns a primitive instead of a boxed object (`new Number("5")` failed `===` and `typeof` checks). **Behavior change:** code that relied on the boxed object gets a primitive.
 - `coerce: true` on `Number` rejects blank strings instead of turning them into `0`.
 - Union coercion skips a candidate that yields NaN or an Invalid Date and tries the next type, and throws `TypeValidationError` when none fits (it crashed with a raw `TypeError` before).
+## [2.1.1] - 2026-12-04
+
+### Added
+
+- **Open records:** `values` on `Object` and `Map` fields (`Record<string, V>` / `Map<string, V>`), validated on construction and on later writes.
 
 ## [2.0.0] - 2026-07-18
 

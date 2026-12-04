@@ -21,6 +21,7 @@ import {
   createObjectHandler,
   createMapHandler
 } from "../index.js";
+import { setOwnEntry } from "./utils.js";
 
 const handlerCache = new WeakMap<Base, Map<string, ProxyHandler<any>>>();
 
@@ -183,7 +184,7 @@ export default class Base {
     }
 
     else if (isObject || isMap) {
-      if (!conf.keys && !conf.properties)
+      if (!conf.keys && !conf.properties && !conf.values)
         throw buildError(SchemaDefinitionError, `Object properties schema definition missing for '${path}'`, this.runValidate, path, Object, conf, 'SCHEMA_DEFINITION_ERROR')
 
       const obj: Record<string, typeof conf.type> | Map<string, typeof conf.type> = isObject ? {} : new Map();
@@ -192,6 +193,17 @@ export default class Base {
         const childVal = this.runValidate(childConf, isObject ? value?.[childKey] : value.get(childKey), `${path}.${childKey}`, isNew);;
         if (isObject) (obj as Record<string, any>)[childKey] = childVal;
         else obj.set(childKey, childVal);
+      }
+
+      if (!conf.keys && !conf.properties) {
+        // Open record: every own key is validated against `values`, like Array items.
+        const childKeys = isObject ? Object.keys(value) : Array.from((value as Map<any, any>).keys());
+        for (const childKey of childKeys) {
+          const raw = isObject ? value[childKey] : value.get(childKey);
+          const childVal = this.runValidate(conf.values!, raw, `${path}.${childKey}`, isNew);
+          if (isObject) setOwnEntry(obj as Record<string, any>, childKey, childVal);
+          else obj.set(childKey, childVal);
+        }
       }
 
       let handler: ProxyHandler<any> | undefined;
