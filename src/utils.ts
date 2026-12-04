@@ -10,7 +10,15 @@ export function isNone(that: any): boolean { return that === undefined || that =
  * replacing the record's prototype and dropping the entry.
  */
 export function setOwnEntry(target: Record<string, any>, key: PropertyKey, value: any): void {
-  Object.defineProperty(target, key, { value, writable: true, enumerable: true, configurable: true });
+  if (key === "__proto__") {
+    /* Making only __proto__ the only thing that is set this way,
+    * prevents the slowness that my come as a result of using 
+    * Object.defineProperty() for everything
+    */
+    Object.defineProperty(target, key, { value, writable: true, enumerable: true, configurable: true });
+  } else {
+    target[key as any] = value;
+  }
 }
 
 export function buildError(
